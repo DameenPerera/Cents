@@ -178,6 +178,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .delete-button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 45px; border: 0; border-radius: 14px; background: var(--red-light); color: var(--red); font-size: 12px; font-weight: 700; cursor: pointer; }
 .delete-button svg { width: 17px; height: 17px; }
 .compact-sheet { padding-bottom: calc(28px + var(--safe-bottom)); }
+.setup-backdrop { z-index: 15; }
+.setup-sheet { padding-top: 30px; }
+.setup-mark { display: grid; width: 54px; height: 54px; margin: 0 auto 18px; place-items: center; border-radius: 18px; background: var(--green-light); color: var(--green); font: 800 16px "Aptos Display", "Segoe UI", sans-serif; }
+.setup-sheet > .eyebrow, .setup-sheet > h2, .setup-description { text-align: center; }
+.setup-sheet > h2 { max-width: 340px; margin: 8px auto 0; font: 800 24px/1.2 "Aptos Display", "Segoe UI", sans-serif; letter-spacing: -.6px; }
+.setup-description { max-width: 380px; margin: 10px auto 22px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.setup-sheet form { gap: 16px; }
+.setup-amount { min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-soft); color: var(--green); font-size: 17px; font-weight: 700; }
+.setup-amount input { min-height: 54px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 22px; font-weight: 700; }
+.setup-amount input:focus-visible { outline: 0; }
 .startup-error { padding: 45px 15px; color: var(--text); }
 .startup-error h1 { font: 800 23px "Aptos Display", "Segoe UI", sans-serif; }
 .startup-error p { color: var(--muted); font-size: 13px; }
@@ -387,6 +397,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     padding: 18px 28px 28px;
     border-radius: 25px;
   }
+  .setup-sheet { padding: 36px 38px; }
   .sheet-handle { display: none; }
   .sheet-heading { margin-bottom: 22px; }
   .sheet-heading h2 { font-size: 24px; }

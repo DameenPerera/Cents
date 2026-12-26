@@ -348,6 +348,24 @@ function openManageForm(store, item = null) {
   overlayRoot.querySelector('input[name="name"]').focus();
 }
 
+function openInitialBalanceSetup(account) {
+  overlayRoot.innerHTML = `<div class="sheet-backdrop setup-backdrop">
+    <section class="bottom-sheet compact-sheet setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div class="setup-mark" aria-hidden="true">Rs</div>
+      <p class="eyebrow">LET'S GET STARTED</p>
+      <h2 id="setup-title">What’s your current balance?</h2>
+      <p class="setup-description">Enter the balance you already have in ${escapeHTML(account.name)}. You can enter 0, and you can change it later in Dashboard → Manage.</p>
+      <form id="initial-balance-form" data-account-id="${escapeAttr(account.id)}">
+        <label>Starting balance
+          <span class="setup-amount"><span>Rs.</span><input name="openingBalance" type="number" inputmode="decimal" min="0" step="0.01" value="${escapeAttr(account.openingBalance ?? 0)}" required autofocus></span>
+        </label>
+        <button class="primary-button" type="submit">Continue</button>
+      </form>
+    </section>
+  </div>`;
+  overlayRoot.querySelector('input[name="openingBalance"]').focus();
+}
+
 function namesUnique(store, name, exceptId = "") {
   const normalized = name.trim().toLocaleLowerCase();
   return !state.data[store].some((item) => item.id !== exceptId && item.name.trim().toLocaleLowerCase() === normalized);
@@ -483,6 +501,20 @@ overlayRoot.addEventListener("submit", async (event) => {
     } catch (error) {
       showError(error);
     }
+  } else if (form.id === "initial-balance-form") {
+    const openingBalance = Number(new FormData(form).get("openingBalance"));
+    if (!Number.isFinite(openingBalance) || openingBalance < 0) {
+      showToast("Starting balance must be 0 or more.");
+      return;
+    }
+    try {
+      await db.completeInitialBalanceSetup(form.dataset.accountId, openingBalance);
+      overlayRoot.innerHTML = "";
+      await refresh();
+      showToast("Starting balance saved");
+    } catch (error) {
+      showError(error);
+    }
   } else if (form.id === "manage-form") {
     const data = new FormData(form);
     const store = form.dataset.store;
@@ -521,6 +553,8 @@ async function initialize() {
     const theme = await db.get("settings", "theme");
     state.dark = theme?.value === "dark";
     await refresh();
+    const balanceSetup = await db.get("settings", "initialBalanceSetup");
+    if (!balanceSetup && state.data.accounts.length) openInitialBalanceSetup(state.data.accounts[0]);
   } catch (error) {
     console.error(error);
     view.innerHTML = `<div class="startup-error"><h1>Couldn’t open Cents</h1><p>${escapeHTML(error instanceof Error ? error.message : "Please reload and try again.")}</p></div>`;

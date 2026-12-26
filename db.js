@@ -87,6 +87,22 @@ class CentsDatabase {
     return resultPromise;
   }
 
+  async completeInitialBalanceSetup(accountId, openingBalance) {
+    const database = await this.databasePromise;
+    const transaction = database.transaction(["accounts", "settings"], "readwrite");
+    const done = transactionDone(transaction);
+    const accounts = transaction.objectStore("accounts");
+    const account = await requestResult(accounts.get(accountId));
+    if (!account) {
+      transaction.abort();
+      await done.catch(() => {});
+      throw new Error("The starting account could not be found. Please reload and try again.");
+    }
+    accounts.put({ ...account, openingBalance });
+    transaction.objectStore("settings").put({ id: "initialBalanceSetup", value: true });
+    await done;
+  }
+
   async delete(storeName, id) {
     const database = await this.databasePromise;
     const transaction = database.transaction(storeName, "readwrite");
